@@ -673,5 +673,222 @@
         ]
       }
     ]
+  },
+  {
+    "id": "electronics",
+    "title": "Electronics",
+    "color": "#9c36b5",
+    "glossary": "content/electronics/glossary.json",
+    "children": [
+      {
+        "id": "fundamentals",
+        "title": "Fundamentals",
+        "children": [
+          {
+            "id": "electricity-basics",
+            "title": "Electricity basics",
+            "children": [
+              {
+                "id": "voltage-current-and-resistance",
+                "title": "Voltage, current and resistance",
+                "file": "content/electronics/fundamentals/voltage-current-and-resistance.md",
+                "draft": true
+              },
+              {
+                "id": "ohms-law",
+                "title": "Ohm's law",
+                "file": "content/electronics/fundamentals/ohms-law.md"
+              },
+              {
+                "id": "power",
+                "title": "Power",
+                "file": "content/electronics/fundamentals/power.md",
+                "draft": true
+              }
+            ]
+          },
+          {
+            "id": "circuit-laws",
+            "title": "Circuit laws",
+            "children": [
+              {
+                "id": "series-and-parallel",
+                "title": "Series and parallel",
+                "file": "content/electronics/fundamentals/series-and-parallel.md",
+                "draft": true
+              },
+              {
+                "id": "kirchhoffs-laws",
+                "title": "Kirchhoff's laws",
+                "file": "content/electronics/fundamentals/kirchhoffs-laws.md",
+                "draft": true
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "components",
+        "title": "Components",
+        "children": [
+          {
+            "id": "passive-components",
+            "title": "Passive components",
+            "children": [
+              {
+                "id": "resistors",
+                "title": "Resistors",
+                "file": "content/electronics/components/resistors.md",
+                "draft": true
+              },
+              {
+                "id": "capacitors",
+                "title": "Capacitors",
+                "file": "content/electronics/components/capacitors.md",
+                "draft": true
+              },
+              {
+                "id": "inductors",
+                "title": "Inductors",
+                "file": "content/electronics/components/inductors.md",
+                "draft": true
+              }
+            ]
+          },
+          {
+            "id": "semiconductors",
+            "title": "Semiconductors",
+            "children": [
+              {
+                "id": "diodes-and-leds",
+                "title": "Diodes and LEDs",
+                "file": "content/electronics/components/diodes-and-leds.md",
+                "draft": true
+              },
+              {
+                "id": "transistors",
+                "title": "Transistors",
+                "file": "content/electronics/components/transistors.md",
+                "draft": true
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "analog-circuits",
+        "title": "Analog circuits",
+        "children": [
+          {
+            "id": "building-blocks",
+            "title": "Building blocks",
+            "children": [
+              {
+                "id": "voltage-dividers",
+                "title": "Voltage dividers",
+                "file": "content/electronics/analog-circuits/voltage-dividers.md",
+                "draft": true
+              },
+              {
+                "id": "op-amps",
+                "title": "Op-amps",
+                "file": "content/electronics/analog-circuits/op-amps.md",
+                "draft": true
+              },
+              {
+                "id": "filters",
+                "title": "Filters",
+                "file": "content/electronics/analog-circuits/filters.md",
+                "draft": true
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "digital-electronics",
+        "title": "Digital electronics",
+        "children": [
+          {
+            "id": "logic",
+            "title": "Logic",
+            "children": [
+              {
+                "id": "logic-gates",
+                "title": "Logic gates",
+                "file": "content/electronics/digital-electronics/logic-gates.md",
+                "draft": true
+              },
+              {
+                "id": "flip-flops-and-counters",
+                "title": "Flip-flops and counters",
+                "file": "content/electronics/digital-electronics/flip-flops-and-counters.md",
+                "draft": true
+              }
+            ]
+          },
+          {
+            "id": "microcontrollers",
+            "title": "Microcontrollers",
+            "children": [
+              {
+                "id": "arduino-basics",
+                "title": "Arduino basics",
+                "file": "content/electronics/digital-electronics/arduino-basics.md",
+                "draft": true
+              },
+              {
+                "id": "reading-sensors",
+                "title": "Reading sensors",
+                "file": "content/electronics/digital-electronics/reading-sensors.md",
+                "draft": true
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "practical-skills",
+        "title": "Practical skills",
+        "children": [
+          {
+            "id": "tools",
+            "title": "Tools",
+            "children": [
+              {
+                "id": "using-a-multimeter",
+                "title": "Using a multimeter",
+                "file": "content/electronics/practical-skills/using-a-multimeter.md",
+                "draft": true
+              },
+              {
+                "id": "breadboarding",
+                "title": "Breadboarding",
+                "file": "content/electronics/practical-skills/breadboarding.md",
+                "draft": true
+              },
+              {
+                "id": "soldering",
+                "title": "Soldering",
+                "file": "content/electronics/practical-skills/soldering.md",
+                "draft": true
+              }
+            ]
+          },
+          {
+            "id": "safety",
+            "title": "Safety",
+            "children": [
+              {
+                "id": "safe-working-practices",
+                "title": "Safe working practices",
+                "file": "content/electronics/practical-skills/safe-working-practices.md",
+                "draft": true
+              }
+            ]
+          }
+        ]
+      }
+    ]
   }
 ]

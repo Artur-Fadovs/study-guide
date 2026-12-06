@@ -1,7 +1,6 @@
 {
   "kernel": {
     "term": "Kernel",
-    "type": "noun",
     "def": "The core of the operating system, which manages hardware, memory and processes."
   }
 }

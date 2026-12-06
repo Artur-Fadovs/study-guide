@@ -3,13 +3,31 @@ const STORE = 'studyguide-open';
 const openPaths = new Set(JSON.parse(sessionStorage.getItem(STORE) || '[]'));
 const remember = () => sessionStorage.setItem(STORE, JSON.stringify([...openPaths]));
 
+const root = document.getElementById('tree');
+let subjects = [];
+let cols = 0;
+
 fetch('content/index.json')
   .then(r => r.json())
   .then(tree => {
-    const root = document.getElementById('tree');
-    tree.forEach(subject => root.append(build(subject, 0, subject.color, subject.id)));
+    subjects = tree;
+    layout();
+    window.addEventListener('resize', () => { if (columnCount() !== cols) layout(); });
   })
-  .catch(() => { document.getElementById('tree').textContent = 'Could not load content/index.json'; });
+  .catch(() => { root.textContent = 'Could not load content/index.json'; });
+
+const columnCount = () => Math.max(1, Math.min(3, Math.floor((root.clientWidth + 16) / 330)));
+
+// Deals subjects into columns left to right, like cards from a deck.
+function layout() {
+  cols = columnCount();
+  root.replaceChildren(...Array.from({ length: cols }, () => {
+    const c = document.createElement('div');
+    c.className = 'col';
+    return c;
+  }));
+  subjects.forEach((s, i) => root.children[i % cols].append(build(s, 0, s.color, s.id)));
+}
 
 // Recursively builds one card plus its (initially hidden) children.
 function build(node, depth, color, path) {

@@ -1,0 +1,23 @@
+# Ohm's law
+
+[[Voltage]], [[current]] and [[resistance]] are linked by one simple rule:
+
+$$V = I \times R$$
+
+| To find | Use |
+|---|---|
+| Voltage $V$ (volts, V) | $V = IR$ |
+| Current $I$ (amps, A) | $I = V / R$ |
+| Resistance $R$ (ohms, Ω) | $R = V / I$ |
+
+<mark>Memory aid: draw a triangle with V on top and I, R underneath. Cover the one you want.</mark>
+
+## Worked example
+A 9 V battery across a 330 Ω [[resistor]]:
+
+$$I = \frac{V}{R} = \frac{9}{330} \approx 0.027\,\text{A} = 27\,\text{mA}$$
+
+## Try it
+Drag the sliders and watch the current change.
+
+<iframe class="embed" src="interactive/ohms-law.html" title="Ohm's law explorer" loading="lazy"></iframe>

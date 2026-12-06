@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ohm's law explorer</title>
+<style>
+  :root { --ink: #1d2433; --paper: #ffffff; --accent: #9c36b5; }
+  @media (prefers-color-scheme: dark) { :root { --ink: #e6ebf5; --paper: #1e2536; } }
+  body { margin: 0; padding: 1rem; font: 16px system-ui, sans-serif; color: var(--ink); background: var(--paper); }
+  label { display: block; margin: .6rem 0 .2rem; }
+  input { width: 100%; accent-color: var(--accent); }
+  .out { display: flex; gap: 1.5rem; margin-top: 1rem; font-weight: 700; flex-wrap: wrap; }
+  .bar { height: 14px; background: rgba(128,128,128,.25); margin-top: .8rem; }
+  .bar i { display: block; height: 100%; width: 0; background: var(--accent); }
+</style>
+</head>
+<body>
+  <label>Voltage V = <b id="vv"></b> V</label>
+  <input id="v" type="range" min="0" max="24" step="0.5" value="9">
+  <label>Resistance R = <b id="rv"></b> Ω</label>
+  <input id="r" type="range" min="10" max="1000" step="10" value="330">
+  <div class="out"><span>I = <span id="i"></span> mA</span><span>P = <span id="p"></span> mW</span></div>
+  <div class="bar"><i id="bar"></i></div>
+<script>
+  const $ = id => document.getElementById(id);
+  function update() {
+    const V = +$('v').value, R = +$('r').value, I = V / R;
+    $('vv').textContent = V;
+    $('rv').textContent = R;
+    $('i').textContent = (I * 1000).toFixed(1);
+    $('p').textContent = (V * I * 1000).toFixed(0);
+    $('bar').style.width = Math.min(100, I / 0.5 * 100) + '%';   // full bar = 500 mA
+  }
+  $('v').oninput = $('r').oninput = update;
+  update();
+</script>
+</body>
+</html>

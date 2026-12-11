@@ -21,3 +21,9 @@ $$I = \frac{V}{R} = \frac{9}{330} \approx 0.027\,\text{A} = 27\,\text{mA}$$
 Drag the sliders and watch the current change.
 
 <iframe class="embed" src="interactive/ohms-law.html" title="Ohm's law explorer" loading="lazy"></iframe>
+
+```cards
+Formula for current? :: $I = V / R$
+Unit of resistance? :: The ohm ($\Omega$)
+9 V across 330 Ω: what current? :: About 27 mA
+```

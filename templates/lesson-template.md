@@ -18,3 +18,8 @@ print("code goes here")
 
 ## Check yourself
 - Question 1
+
+```cards
+Question :: Answer
+Another question :: Another answer
+```

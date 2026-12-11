@@ -21,3 +21,9 @@ gcc hello.c -o hello
 ```
 
 <mark>Coming from Java:</mark> there is no virtual machine. The compiler produces native machine code for your computer directly.
+
+```cards
+Which header declares printf? :: stdio.h
+What does returning 0 from main mean? :: The program succeeded
+Command to compile hello.c with gcc? :: gcc hello.c -o hello
+```

@@ -1,0 +1,124 @@
+/* Shared by lesson.js, editor.js and revise.js: Markdown + maths + glossary + code + cards. */
+
+// marked would mangle LaTeX (underscores, backslashes), so maths, glossary terms and ```cards blocks
+// are swapped for placeholders before parsing and put back afterwards. Code is left untouched.
+function render(md, glossary) {
+  const stash = [];
+  const keep = (html, block) => { stash.push({ html, block }); return '@@S' + (stash.length - 1) + '@@'; };
+
+  const parts = md.split(/(```[\s\S]*?```|`[^`\n]*`)/);     // odd indexes are code
+  const text = parts.map((p, i) => {
+    if (i % 2) return /^```cards/.test(p) ? keep(cardsHtml(p, glossary), true) : p;
+    return p
+      .replace(/\$\$([\s\S]+?)\$\$/g, (_, m) => keep(math(m, true), true))
+      .replace(/(?<![\\$])\$(?=\S)([^$\n]*?\S)\$(?!\d)/g, (_, m) => keep(math(m, false), false))
+      .replace(/\[\[([^\]|\n]+)(?:\|([^\]\n]+))?\]\]/g, (whole, shown, key) => {
+        const k = (key || shown).trim().toLowerCase();
+        if (!glossary[k]) return whole;                      // unknown term stays visible so you notice
+        return keep('<span class="term" tabindex="0" role="button" data-key="' + esc(k) + '">' + esc(shown.trim()) + '</span>', false);
+      });
+  }).join('');
+
+  return marked.parse(text)
+    .replace(/<p>@@S(\d+)@@<\/p>/g, (m, i) => stash[i].block ? stash[i].html : m)
+    .replace(/@@S(\d+)@@/g, (m, i) => stash[i].html);
+}
+
+function math(src, display) {
+  if (typeof katex === 'undefined') return esc(src);
+  return katex.renderToString(src.trim(), { displayMode: display, throwOnError: false });
+}
+function esc(s) {
+  return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+}
+
+/* ---------- Review cards: lines of "Question :: Answer" inside a ```cards block ---------- */
+function parseCardLines(body) {
+  return body.split('\n').map(l => l.trim()).filter(Boolean).map(l => {
+    const i = l.indexOf(' :: ');
+    return i < 0 ? null : [l.slice(0, i).trim(), l.slice(i + 4).trim()];
+  }).filter(Boolean);
+}
+function cardsHtml(block, glossary) {
+  const body = block.replace(/^```cards[^\n]*\n?/, '').replace(/```$/, '');
+  const inline = s => render(s, glossary).replace(/^<p>|<\/p>\s*$/g, '');
+  return '<div class="qa"><div class="qa-title">Test yourself</div>' +
+    parseCardLines(body).map(([q, a]) =>
+      '<details><summary>' + inline(q) + '</summary><div class="qa-a">' + inline(a) + '</div></details>').join('') +
+    '</div>';
+}
+
+/* ---------- Code blocks ---------- */
+function highlightCode(root) {
+  if (typeof hljs === 'undefined') return;
+  root.querySelectorAll('pre code').forEach(el => hljs.highlightElement(el));
+}
+function addCopyButtons(root) {
+  root.querySelectorAll('pre').forEach(pre => {
+    const btn = document.createElement('button');
+    btn.className = 'copy';
+    btn.textContent = 'Copy';
+    btn.addEventListener('click', async () => {
+      await navigator.clipboard.writeText(pre.querySelector('code').innerText);
+      btn.textContent = 'Copied';
+      setTimeout(() => (btn.textContent = 'Copy'), 1500);
+    });
+    pre.append(btn);
+  });
+}
+
+/* ---------- Glossary popup (safe to call again after every re-render) ---------- */
+let glossPop = null;
+function setupGlossary(root, glossary) {
+  if (!glossPop) {
+    glossPop = document.createElement('div');
+    glossPop.className = 'gloss-pop';
+    glossPop.setAttribute('role', 'tooltip');
+    glossPop.hidden = true;
+    document.body.append(glossPop);
+    const hide = () => { glossPop.hidden = true; };
+    document.addEventListener('click', hide);
+    document.addEventListener('scroll', hide, { passive: true, capture: true });
+    document.addEventListener('keydown', ev => { if (ev.key === 'Escape') hide(); });
+  }
+  const pop = glossPop;
+  const line = (cls, text) => { const d = document.createElement('div'); d.className = cls; d.textContent = text; return d; };
+
+  const show = el => {
+    const e = glossary[el.dataset.key];
+    if (!e) return;
+    const meta = [e.type, e.pron && '/' + e.pron + '/'].filter(Boolean).join('  ·  ');
+    pop.replaceChildren(
+      line('gloss-title', e.term || el.textContent),
+      ...(meta ? [line('gloss-meta', meta)] : []),
+      line('gloss-def', e.def || ''),
+      ...(e.more ? [line('gloss-more', e.more)] : []),
+      ...(e.example ? [line('gloss-ex', e.example)] : [])
+    );
+    pop.hidden = false;
+    const r = el.getBoundingClientRect();
+    const left = Math.min(Math.max(8, r.left), window.innerWidth - pop.offsetWidth - 8);
+    let top = r.bottom + 8;
+    if (top + pop.offsetHeight > window.innerHeight - 8) top = Math.max(8, r.top - pop.offsetHeight - 8);
+    pop.style.left = left + 'px';
+    pop.style.top = top + 'px';
+  };
+  const hide = () => { pop.hidden = true; };
+
+  root.querySelectorAll('.term').forEach(el => {
+    el.addEventListener('mouseenter', () => show(el));
+    el.addEventListener('mouseleave', hide);
+    el.addEventListener('focus', () => show(el));
+    el.addEventListener('blur', hide);
+    el.addEventListener('click', ev => { ev.stopPropagation(); show(el); });   // tap on touch screens
+  });
+}
+
+function findTrail(nodes, file, trail) {
+  for (const n of nodes) {
+    const here = [...trail, n];
+    if (n.file === file) return here;
+    if (n.children) { const r = findTrail(n.children, file, here); if (r) return r; }
+  }
+  return null;
+}

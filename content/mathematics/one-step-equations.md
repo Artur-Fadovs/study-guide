@@ -20,3 +20,10 @@ $$ax = b \quad\Longrightarrow\quad x = \frac{b}{a}$$
 
 ## Check your answer
 Substitute back in: if $x = 7$, then $7 + 5 = 12$ ✔
+
+```cards
+What is the inverse operation of addition? :: Subtraction
+Solve $x + 5 = 12$ :: $x = 7$
+Solve $4x = 20$ :: $x = 5$
+Solve $x / 2 = 6$ :: $x = 12$
+```

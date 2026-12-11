@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Lesson designer</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github.min.css" media="(prefers-color-scheme: light)">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css" media="(prefers-color-scheme: dark)">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <main class="wrap wide">
+    <nav class="crumbs"><a href="index.html">All subjects</a> / Lesson designer</nav>
+
+    <div class="row">
+      <label>Subject <select id="subject"></select></label>
+      <label>Open an existing lesson <select id="existing"><option value="">New lesson</option></select></label>
+    </div>
+
+    <div class="tb" id="toolbar">
+      <button data-b="## " title="Heading">H</button>
+      <button data-b="**" data-a="**" data-p="bold" title="Bold (Ctrl+B)"><b>B</b></button>
+      <button data-b="*" data-a="*" data-p="italic" title="Italic (Ctrl+I)"><i>I</i></button>
+      <button data-b="<mark>" data-a="</mark>" data-p="important" title="Highlight">Highlight</button>
+      <button data-b="$" data-a="$" data-p="x^2" title="Inline maths">$x$</button>
+      <button data-b="\n\n$$\n" data-a="\n$$\n\n" data-p="\frac{a}{b}" title="Display maths">$$</button>
+      <button data-b="[[" data-a="]]" data-p="term" title="Glossary term">[[term]]</button>
+      <select id="lang" title="Code language">
+        <option>python</option><option>c</option><option>java</option><option>sql</option><option>bash</option>
+        <option>javascript</option><option>json</option><option>html</option><option>text</option>
+      </select>
+      <button id="code" title="Code block">Code</button>
+      <button data-b="\n```cards\n" data-a="\n```\n" data-p="Question :: Answer" title="Review cards">Cards</button>
+      <button data-b="\n| A | B |\n|---|---|\n| " data-a=" |  |\n" data-p="1" title="Table">Table</button>
+      <button data-b="\n- " title="List">List</button>
+      <button data-b='\n<iframe class="embed" src="interactive/' data-a='.html" title="" loading="lazy"></iframe>\n' data-p="name" title="Embed an interactive page">Embed</button>
+    </div>
+
+    <div class="editor">
+      <textarea id="md" spellcheck="true" placeholder="# Lesson title&#10;&#10;Start writing…"></textarea>
+      <article id="preview" class="notes"></article>
+    </div>
+
+    <section class="panel save">
+      <h2>Save this lesson</h2>
+      <div class="row">
+        <label>Unit <input id="unit" list="units" placeholder="e.g. Algebra"></label>
+        <label>Topic <input id="topic" list="topics" placeholder="e.g. Linear equations"></label>
+        <label>Lesson title <input id="title" placeholder="from the # heading"></label>
+      </div>
+      <datalist id="units"></datalist><datalist id="topics"></datalist>
+      <p>File: <code id="path"></code></p>
+      <p><button class="btn primary" id="download">Download .md</button>
+         <button class="btn" id="copy-entry">Copy index.json entry</button></p>
+      <p id="where" class="hint"></p>
+      <pre id="entry" class="entry"></pre>
+    </section>
+
+    <details class="panel">
+      <summary>Glossary entry helper</summary>
+      <div class="row">
+        <label>Key (what you write in [[ ]]) <input id="g-key"></label>
+        <label>Term <input id="g-term"></label>
+        <label>Type (language subjects only) <input id="g-type" placeholder="noun, verb…"></label>
+      </div>
+      <div class="row">
+        <label>Definition <input id="g-def"></label>
+        <label>More detail <input id="g-more"></label>
+        <label>Example <input id="g-ex"></label>
+      </div>
+      <p><button class="btn" id="g-copy">Copy entry</button> <span class="hint">Paste it into the subject's glossary.json.</span></p>
+      <pre id="g-out" class="entry"></pre>
+    </details>
+  </main>
+
+  <script src="https://cdn.jsdelivr.net/npm/marked@12.0.2/marked.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+  <script src="render.js"></script>
+  <script src="editor.js"></script>
+</body>
+</html>

@@ -13,6 +13,22 @@
     <h1 class="site-title">Revise</h1>
     <div class="row">
       <label>Subject <select id="subject"></select></label>
+      <label>Cards from
+        <select id="source">
+          <option value="all">Glossary and lesson cards</option>
+          <option value="gloss">Glossary only</option>
+          <option value="card">Lesson cards only</option>
+        </select>
+      </label>
+      <label>Definitions in
+        <select id="deflang">
+          <option value="en">English</option>
+          <option value="uk">Українська</option>
+          <option value="both">Both</option>
+        </select>
+      </label>
+    </div>
+    <div class="row">
       <div class="tabs">
         <button id="tab-flash" class="on">Flashcards</button>
         <button id="tab-quiz">Quiz</button>

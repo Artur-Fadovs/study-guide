@@ -68,7 +68,7 @@ let timer;
 function schedule() { clearTimeout(timer); timer = setTimeout(update, 150); }
 function update() {
   const p = $('preview');
-  p.innerHTML = render(ta.value, glossary);
+  p.innerHTML = render(ta.value, glossary, { lang: sub().lang });
   highlightCode(p);
   setupGlossary(p, glossary);
 }
@@ -141,18 +141,21 @@ function setupSavePanel() {
 }
 
 /* ---------- Glossary helper ---------- */
+const GFIELDS = ['term', 'type', 'pron', 'ipa', 'pron_uk', 'def', 'def_uk', 'more', 'more_uk', 'example'];
 function setupGlossaryHelper() {
-  const ids = ['g-key', 'g-term', 'g-type', 'g-def', 'g-more', 'g-ex'];
   const build = () => {
     const key = $('g-key').value.trim().toLowerCase();
     if (!key) { $('g-out').textContent = ''; return; }
-    const e = { term: $('g-term').value.trim() || key };
-    if ($('g-type').value.trim()) e.type = $('g-type').value.trim();
-    e.def = $('g-def').value.trim();
-    if ($('g-more').value.trim()) e.more = $('g-more').value.trim();
-    if ($('g-ex').value.trim()) e.example = $('g-ex').value.trim();
-    $('g-out').textContent = JSON.stringify({ [key]: e }, null, 2).replace(/^\{\n|\n\}$/g, '');
+    const e = {};
+    for (const f of GFIELDS) {
+      const v = $('g-' + f).value.trim();
+      if (v) e[f] = v;
+    }
+    if (!e.term) e.term = key;
+    // keep "term" first
+    const ordered = Object.fromEntries(GFIELDS.filter(f => e[f]).map(f => [f, e[f]]));
+    $('g-out').textContent = JSON.stringify({ [key]: ordered }, null, 2).replace(/^\{\n|\n\}$/g, '');
   };
-  ids.forEach(id => $(id).addEventListener('input', build));
+  ['g-key', ...GFIELDS.map(f => 'g-' + f)].forEach(id => $(id).addEventListener('input', build));
   $('g-copy').addEventListener('click', () => navigator.clipboard.writeText($('g-out').textContent));
 }

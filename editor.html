@@ -65,11 +65,20 @@
         <label>Type (language subjects only) <input id="g-type" placeholder="noun, verb…"></label>
       </div>
       <div class="row">
-        <label>Definition <input id="g-def"></label>
-        <label>More detail <input id="g-more"></label>
-        <label>Example <input id="g-ex"></label>
+        <label>Phonetic respelling <input id="g-pron" placeholder="par-LAY"></label>
+        <label>IPA (without slashes) <input id="g-ipa" placeholder="paʁ.le"></label>
+        <label>Ukrainian pronunciation <input id="g-pron_uk" placeholder="парле"></label>
       </div>
-      <p><button class="btn" id="g-copy">Copy entry</button> <span class="hint">Paste it into the subject's glossary.json.</span></p>
+      <div class="row">
+        <label>Definition (English) <input id="g-def"></label>
+        <label>Definition (Ukrainian) <input id="g-def_uk"></label>
+      </div>
+      <div class="row">
+        <label>More detail (English) <input id="g-more"></label>
+        <label>More detail (Ukrainian) <input id="g-more_uk"></label>
+        <label>Example <input id="g-example"></label>
+      </div>
+      <p><button class="btn" id="g-copy">Copy entry</button> <span class="hint">Paste it into the subject's glossary.json. Every field except the key is optional.</span></p>
       <pre id="g-out" class="entry"></pre>
     </details>
   </main>

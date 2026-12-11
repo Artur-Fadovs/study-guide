@@ -47,7 +47,8 @@
         ]
       }
     ],
-    "glossary": "content/french/glossary.json"
+    "glossary": "content/french/glossary.json",
+    "lang": "fr-FR"
   },
   {
     "id": "programming",

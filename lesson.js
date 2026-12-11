@@ -27,7 +27,7 @@ async function load() {
     } catch (e) { /* ignore */ }
   }
 
-  notes.innerHTML = render(markdown, glossary);
+  notes.innerHTML = render(markdown, glossary, { lang: subject && subject.lang });
   highlightCode(notes);
   addCopyButtons(notes);
   setupGlossary(notes, glossary);

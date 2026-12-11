@@ -1,9 +1,13 @@
 {
   "keyword": {
     "term": "Keyword",
-    "pron": "optional pronunciation",
+    "pron": "respelling (optional)",
+    "ipa": "IPA (optional)",
+    "pron_uk": "Ukrainian pronunciation (optional)",
     "def": "One-line definition.",
+    "def_uk": "Definition in Ukrainian (optional).",
     "more": "Extra detail that is relevant to this subject.",
+    "more_uk": "Extra detail in Ukrainian (optional).",
     "example": "An example sentence or use."
   }
 }

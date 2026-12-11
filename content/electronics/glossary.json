@@ -2,22 +2,26 @@
   "voltage": {
     "term": "Voltage",
     "def": "The electrical 'push' between two points, measured in volts (V).",
-    "more": "Think of it as pressure in a water pipe. It is always measured between two points."
+    "more": "Think of it as pressure in a water pipe. It is always measured between two points.",
+    "def_uk": "Напруга: електричний «поштовх» між двома точками, вимірюється у вольтах (В)."
   },
   "current": {
     "term": "Current",
     "def": "The flow of electric charge, measured in amps (A).",
-    "more": "Conventional current is drawn flowing from + to −, even though electrons actually move the other way."
+    "more": "Conventional current is drawn flowing from + to −, even though electrons actually move the other way.",
+    "def_uk": "Сила струму: потік електричного заряду, вимірюється в амперах (А)."
   },
   "resistance": {
     "term": "Resistance",
     "def": "How strongly a component opposes current, measured in ohms (Ω).",
-    "more": "More resistance means less current for the same voltage."
+    "more": "More resistance means less current for the same voltage.",
+    "def_uk": "Опір: наскільки сильно компонент протидіє струму, вимірюється в омах (Ом)."
   },
   "resistor": {
     "term": "Resistor",
     "def": "A component that adds a known resistance to a circuit.",
     "more": "Commonly used to limit current, for example through an LED.",
-    "example": "330 Ω resistor in series with an LED."
+    "example": "330 Ω resistor in series with an LED.",
+    "def_uk": "Резистор: компонент, що додає в коло відомий опір."
   }
 }

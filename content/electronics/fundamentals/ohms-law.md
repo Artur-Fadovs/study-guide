@@ -27,3 +27,8 @@ Formula for current? :: $I = V / R$
 Unit of resistance? :: The ohm ($\Omega$)
 9 V across 330 Ω: what current? :: About 27 mA
 ```
+
+## Explore with PhET
+Build a circuit and watch the current change. Simulation by PhET Interactive Simulations, University of Colorado Boulder.
+
+<iframe class="embed tall" src="https://phet.colorado.edu/sims/html/ohms-law/latest/ohms-law_all.html?sound=muted&amp;allowLinks=false" title="PhET Ohm's law simulation" loading="lazy" allowfullscreen></iframe>

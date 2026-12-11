@@ -2,20 +2,24 @@
 
 // marked would mangle LaTeX (underscores, backslashes), so maths, glossary terms and ```cards blocks
 // are swapped for placeholders before parsing and put back afterwards. Code is left untouched.
-function render(md, glossary) {
+function render(md, glossary, opts) {
+  opts = opts || {};
   const stash = [];
   const keep = (html, block) => { stash.push({ html, block }); return '@@S' + (stash.length - 1) + '@@'; };
 
   const parts = md.split(/(```[\s\S]*?```|`[^`\n]*`)/);     // odd indexes are code
   const text = parts.map((p, i) => {
-    if (i % 2) return /^```cards/.test(p) ? keep(cardsHtml(p, glossary), true) : p;
+    if (i % 2) return /^```cards/.test(p) ? keep(cardsHtml(p, glossary, opts), true) : p;
     return p
       .replace(/\$\$([\s\S]+?)\$\$/g, (_, m) => keep(math(m, true), true))
       .replace(/(?<![\\$])\$(?=\S)([^$\n]*?\S)\$(?!\d)/g, (_, m) => keep(math(m, false), false))
       .replace(/\[\[([^\]|\n]+)(?:\|([^\]\n]+))?\]\]/g, (whole, shown, key) => {
         const k = (key || shown).trim().toLowerCase();
         if (!glossary[k]) return whole;                      // unknown term stays visible so you notice
-        return keep('<span class="term" tabindex="0" role="button" data-key="' + esc(k) + '">' + esc(shown.trim()) + '</span>', false);
+        const say = opts.lang
+          ? '<button class="say" type="button" data-say="' + esc(shown.trim()) + '" data-lang="' + esc(opts.lang) + '" title="Listen" aria-label="Listen">🔊</button>'
+          : '';
+        return keep('<span class="term" tabindex="0" role="button" data-key="' + esc(k) + '">' + esc(shown.trim()) + '</span>' + say, false);
       });
   }).join('');
 
@@ -39,9 +43,9 @@ function parseCardLines(body) {
     return i < 0 ? null : [l.slice(0, i).trim(), l.slice(i + 4).trim()];
   }).filter(Boolean);
 }
-function cardsHtml(block, glossary) {
+function cardsHtml(block, glossary, opts) {
   const body = block.replace(/^```cards[^\n]*\n?/, '').replace(/```$/, '');
-  const inline = s => render(s, glossary).replace(/^<p>|<\/p>\s*$/g, '');
+  const inline = s => render(s, glossary, opts).replace(/^<p>|<\/p>\s*$/g, '');
   return '<div class="qa"><div class="qa-title">Test yourself</div>' +
     parseCardLines(body).map(([q, a]) =>
       '<details><summary>' + inline(q) + '</summary><div class="qa-a">' + inline(a) + '</div></details>').join('') +
@@ -87,12 +91,14 @@ function setupGlossary(root, glossary) {
   const show = el => {
     const e = glossary[el.dataset.key];
     if (!e) return;
-    const meta = [e.type, e.pron && '/' + e.pron + '/'].filter(Boolean).join('  ·  ');
+    const meta = [e.type, pronLine(e)].filter(Boolean).join('  ·  ');
     pop.replaceChildren(
       line('gloss-title', e.term || el.textContent),
       ...(meta ? [line('gloss-meta', meta)] : []),
       line('gloss-def', e.def || ''),
+      ...(e.def_uk ? [line('gloss-def gloss-uk', e.def_uk)] : []),
       ...(e.more ? [line('gloss-more', e.more)] : []),
+      ...(e.more_uk ? [line('gloss-more gloss-uk', e.more_uk)] : []),
       ...(e.example ? [line('gloss-ex', e.example)] : [])
     );
     pop.hidden = false;
@@ -122,3 +128,29 @@ function findTrail(nodes, file, trail) {
   }
   return null;
 }
+
+/* ---------- Pronunciation ---------- */
+// Respelling, IPA and Ukrainian transcription, whichever the glossary entry has.
+function pronLine(e) {
+  return [e.pron, e.ipa && '/' + e.ipa + '/', e.pron_uk].filter(Boolean).join('  ·  ');
+}
+
+// Speaks text with the browser's built-in voices (no internet service needed).
+function speak(text, lang) {
+  if (!('speechSynthesis' in window)) { alert('This browser cannot speak text aloud.'); return; }
+  const want = (lang || 'fr-FR').toLowerCase();
+  const voices = speechSynthesis.getVoices();
+  const voice = voices.find(v => v.lang.replace('_', '-').toLowerCase() === want)
+             || voices.find(v => v.lang.toLowerCase().startsWith(want.slice(0, 2)));
+  if (voices.length && !voice) { alert('No voice for this language is installed on this device. Add one in your system language settings.'); return; }
+  speechSynthesis.cancel();
+  const u = new SpeechSynthesisUtterance(text);
+  u.lang = voice ? voice.lang : want;
+  if (voice) u.voice = voice;
+  u.rate = 0.85;                                  // slightly slower, easier to hear
+  speechSynthesis.speak(u);
+}
+document.addEventListener('click', ev => {
+  const b = ev.target.closest && ev.target.closest('.say');
+  if (b) speak(b.dataset.say, b.dataset.lang);
+});

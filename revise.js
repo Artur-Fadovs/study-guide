@@ -1,5 +1,6 @@
 /* Cards come from two places: each subject's glossary.json, and ```cards blocks inside lessons. */
 const STORE = 'studyguide-cards';
+const PREFS = 'studyguide-prefs';
 const INTERVALS = [0, 1, 3, 7, 14, 30];          // days until the next review, by Leitner box (1 to 5)
 const $ = id => document.getElementById(id);
 const today = () => Math.floor(Date.now() / 864e5);
@@ -9,14 +10,31 @@ let progress = {};
 try { progress = JSON.parse(localStorage.getItem(STORE) || '{}'); } catch (e) {}
 const save = () => { try { localStorage.setItem(STORE, JSON.stringify(progress)); } catch (e) {} };
 
-let tree = [], deck = [], mode = 'flash';
+let prefs = { src: 'all', deflang: 'en', typeit: false };
+try { Object.assign(prefs, JSON.parse(localStorage.getItem(PREFS) || '{}')); } catch (e) {}
+function savePrefs() {
+  prefs = { src: $('source').value, deflang: $('deflang').value, typeit: $('typeit').checked };
+  try { localStorage.setItem(PREFS, JSON.stringify(prefs)); } catch (e) {}
+}
+
+let tree = [], allCards = [], deck = [], mode = 'flash';
 
 (async function init() {
   tree = await (await fetch('content/index.json')).json();
   $('subject').innerHTML = '<option value="all">All subjects</option>' + tree.map(s => `<option value="${esc(s.id)}">${esc(s.title)}</option>`).join('');
   const want = new URLSearchParams(location.search).get('s');
   if (want && tree.some(s => s.id === want)) $('subject').value = want;
+  $('source').value = prefs.src; $('deflang').value = prefs.deflang; $('typeit').checked = prefs.typeit;
+
   $('subject').addEventListener('change', buildDeck);
+  $('source').addEventListener('change', () => { savePrefs(); applyFilter(); start(); });
+  $('deflang').addEventListener('change', () => {
+    savePrefs();
+    if (mode === 'flash' && cur) showCard(revealed);
+    else if (mode === 'quiz') startQuiz();
+  });
+  // Takes effect on the card that is on screen right now, not only the next one.
+  $('typeit').addEventListener('change', () => { savePrefs(); if (mode === 'flash' && cur && !revealed) showCard(false); });
   $('tab-flash').addEventListener('click', () => setMode('flash'));
   $('tab-quiz').addEventListener('click', () => setMode('quiz'));
   buildDeck();
@@ -31,26 +49,48 @@ async function buildDeck() {
   const id = $('subject').value;
   const subjects = id === 'all' ? tree : tree.filter(s => s.id === id);
   const found = new Map();
-  const add = (s, front, back, src) => { const cid = hash(s.id + '|' + front); if (!found.has(cid)) found.set(cid, { id: cid, front, back, src, color: s.color }); };
+  const add = (s, card) => {
+    const cid = hash(s.id + '|' + card.front);
+    if (!found.has(cid)) found.set(cid, { id: cid, subject: s.id, color: s.color, lang: s.lang, ...card });
+  };
 
   await Promise.all(subjects.map(async s => {
     if (s.glossary) {
       try {
         const g = await (await fetch(s.glossary)).json();
-        for (const e of Object.values(g)) if (e.term && e.def) add(s, e.term, e.def + (e.more ? '\n\n' + e.more : ''), s.title + ' glossary');
+        for (const e of Object.values(g)) if (e.term && e.def) add(s, { front: e.term, entry: e, kind: 'gloss', src: s.title + ' glossary' });
       } catch (e) { /* no glossary */ }
     }
     await Promise.all(lessonsOf(s.children).map(async l => {
       try {
         const text = await (await fetch(l.file)).text();
         for (const m of text.matchAll(/```cards[^\n]*\n([\s\S]*?)```/g))
-          for (const [q, a] of parseCardLines(m[1])) add(s, q, a, l.title);
+          for (const [q, a] of parseCardLines(m[1])) add(s, { front: q, back: a, kind: 'card', src: l.title });
       } catch (e) { /* skip */ }
     }));
   }));
-  deck = [...found.values()];
+  allCards = [...found.values()];
+  applyFilter();
   start();
 }
+function applyFilter() {
+  const f = $('source').value;
+  deck = allCards.filter(c => f === 'all' || c.kind === f);
+}
+
+// Glossary cards build their back from the entry, so the definition language can change on the fly.
+function backOf(c) {
+  if (!c.entry) return c.back;
+  const e = c.entry, l = $('deflang').value;
+  const en = [e.def, e.more].filter(Boolean).join('\n\n');
+  const uk = [e.def_uk, e.more_uk].filter(Boolean).join('\n\n');
+  if (l === 'uk' && uk) return uk;
+  if (l === 'both' && uk) return en + '\n\n' + uk;
+  return en;
+}
+const sayBtn = c => (c.kind === 'gloss' && c.lang)
+  ? ` <button class="say" type="button" data-say="${esc(c.front)}" data-lang="${esc(c.lang)}" title="Listen" aria-label="Listen">🔊</button>` : '';
+const sourceLine = c => `<div class="fc-src" style="--c:${c.color}">${esc(c.src)}</div>`;
 
 function setMode(m) {
   mode = m;
@@ -62,16 +102,15 @@ function start() {
   $('typeit-wrap').hidden = mode !== 'flash';
   if (!deck.length) {
     $('stats').textContent = '';
-    $('stage').innerHTML = '<p>No cards yet. Add a <code>cards</code> block to a lesson (Cards button in the designer) or glossary entries to this subject.</p>';
+    $('stage').innerHTML = '<p>No cards here yet. Add glossary entries, or a <code>cards</code> block to a lesson (Cards button in the designer).</p>';
     return;
   }
   mode === 'flash' ? startFlash(false) : startQuiz();
 }
 function shuffle(a) { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
-const sourceLine = c => `<div class="fc-src" style="--c:${c.color}">${esc(c.src)}</div>`;
 
 /* ---------- Flashcards with spaced repetition (Leitner boxes) ---------- */
-let queue = [], cur = null;
+let queue = [], cur = null, revealed = false;
 const isDue = c => !progress[c.id] || progress[c.id].due <= today();
 
 function startFlash(all) {
@@ -86,17 +125,28 @@ function nextCard() {
   stats();
   cur = queue.shift();
   if (!cur) return finishedFlash();
-  const typed = $('typeit').checked;
-  $('stage').innerHTML = sourceLine(cur) + `<div class="fc-q">${md(cur.front)}</div>` +
-    (typed ? '<textarea id="ans" rows="2" placeholder="Type your answer, then reveal"></textarea>' : '') +
-    '<p><button class="btn primary" id="reveal">Reveal answer</button></p>' +
-    `<div id="back" hidden><div class="fc-a">${md(cur.back)}</div>
+  showCard(false);
+}
+function showCard(revealNow) {
+  revealed = false;
+  const pron = cur.entry ? pronLine(cur.entry) : '';
+  $('stage').innerHTML = sourceLine(cur) + `<div class="fc-q">${md(cur.front)}${sayBtn(cur)}</div>` +
+    ($('typeit').checked ? '<textarea id="ans" rows="2" placeholder="Type your answer, then reveal"></textarea>' : '') +
+    '<p id="reveal-row"><button class="btn primary" id="reveal">Reveal answer</button></p>' +
+    `<div id="back" hidden>${pron ? `<div class="fc-pron">${esc(pron)}</div>` : ''}<div class="fc-a">${md(backOf(cur))}</div>
        <p><button class="btn" id="again">Again</button> <button class="btn primary" id="good">Got it</button></p></div>`;
-  const ans = $('ans');
-  if (ans) ans.focus();
-  $('reveal').addEventListener('click', () => { $('reveal').parentElement.hidden = true; $('back').hidden = false; });
+  if ($('ans')) $('ans').focus();
+  $('reveal').addEventListener('click', revealCard);
   $('again').addEventListener('click', () => rate(false));
   $('good').addEventListener('click', () => rate(true));
+  if (revealNow) revealCard();
+}
+function revealCard() {
+  revealed = true;
+  const typed = $('ans') ? $('ans').value.trim() : '';
+  $('reveal-row').hidden = true;
+  $('back').hidden = false;
+  if (typed) $('back').insertAdjacentHTML('afterbegin', `<div class="fc-yours">Your answer: ${esc(typed)}</div>`);
 }
 function rate(good) {
   const box = progress[cur.id] ? progress[cur.id].box : 0;
@@ -116,21 +166,32 @@ function finishedFlash() {
 /* ---------- Quiz (multiple choice) ---------- */
 let qs = [], qi = 0, score = 0, missed = [];
 
+// Wrong answers come from the same subject (and, where possible, the same kind of card),
+// so you can't pick the right answer just by spotting which one belongs to another subject.
+function distractors(c) {
+  const seen = new Set([backOf(c)]), out = [];
+  const pool = shuffle(deck.filter(d => d.id !== c.id && d.subject === c.subject));
+  pool.sort((a, b) => (b.kind === c.kind) - (a.kind === c.kind));
+  for (const d of pool) {
+    const t = backOf(d);
+    if (!seen.has(t)) { seen.add(t); out.push(d); if (out.length === 3) break; }
+  }
+  return out;
+}
 function startQuiz() {
   $('stats').textContent = '';
-  if (deck.length < 2) { $('stage').innerHTML = '<p>You need at least 2 cards for a quiz.</p>'; return; }
-  qs = shuffle(deck.slice()).slice(0, 10);
+  qs = shuffle(deck.slice()).filter(c => distractors(c).length > 0).slice(0, 10);
+  if (!qs.length) { $('stage').innerHTML = '<p>A quiz needs at least 2 different cards in the same subject.</p>'; return; }
   qi = 0; score = 0; missed = [];
   nextQuestion();
 }
 function nextQuestion() {
   if (qi >= qs.length) return finishQuiz();
   const c = qs[qi];
-  const wrong = shuffle(deck.filter(d => d.id !== c.id && d.back !== c.back)).slice(0, 3);
-  const options = shuffle([c, ...wrong]);
+  const options = shuffle([c, ...distractors(c)]);
   $('stats').textContent = `Question ${qi + 1} of ${qs.length}`;
-  $('stage').innerHTML = sourceLine(c) + `<div class="fc-q">${md(c.front)}</div>` +
-    options.map((o, i) => `<button class="opt" data-i="${i}">${md(o.back)}</button>`).join('') +
+  $('stage').innerHTML = sourceLine(c) + `<div class="fc-q">${md(c.front)}${sayBtn(c)}</div>` +
+    options.map((o, i) => `<button class="opt" data-i="${i}">${md(backOf(o))}</button>`).join('') +
     '<p><button class="btn primary" id="next" hidden>Next</button></p>';
   document.querySelectorAll('.opt').forEach(btn => btn.addEventListener('click', () => {
     const picked = options[+btn.dataset.i];
@@ -148,7 +209,7 @@ function nextQuestion() {
 function finishQuiz() {
   $('stats').textContent = '';
   $('stage').innerHTML = `<h2>Score: ${score} / ${qs.length}</h2>` +
-    (missed.length ? '<p>Missed cards are now due in your flashcards:</p>' + missed.map(c => `<div class="miss">${md(c.front)}<div class="fc-a">${md(c.back)}</div></div>`).join('') : '<p>Perfect.</p>') +
+    (missed.length ? '<p>Missed cards are now due in your flashcards:</p>' + missed.map(c => `<div class="miss">${md(c.front)}<div class="fc-a">${md(backOf(c))}</div></div>`).join('') : '<p>Perfect.</p>') +
     '<p><button class="btn primary" id="again-quiz">New quiz</button> <button class="btn" id="to-flash">Go to flashcards</button></p>';
   $('again-quiz').addEventListener('click', startQuiz);
   $('to-flash').addEventListener('click', () => setMode('flash'));

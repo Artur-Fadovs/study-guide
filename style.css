@@ -143,3 +143,11 @@ details.panel > summary { cursor: pointer; font: 700 1.1rem var(--head); }
 .opt:disabled { cursor: default; }
 .opt p, .fc-q p, .fc-a p, .miss p { margin: .2rem 0; }
 .miss { border-top: 1px solid var(--grid); padding: .6rem 0; }
+
+/* ---------- Speaker buttons, pronunciation, Ukrainian lines ---------- */
+.say { border: 0; background: none; color: inherit; cursor: pointer; font-size: .85em; padding: 0 .25em; opacity: .65; }
+.say:hover, .say:focus-visible { opacity: 1; }
+.fc-pron { font: 500 1.05rem var(--head); opacity: .85; margin-bottom: .3rem; }
+.fc-yours { font-style: italic; opacity: .8; margin-bottom: .4rem; }
+.gloss-uk { opacity: .9; }
+.embed.tall { height: 520px; }

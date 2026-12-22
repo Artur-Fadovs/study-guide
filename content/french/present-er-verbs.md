@@ -16,7 +16,8 @@ Drop **-er** from the infinitive, add the ending that matches the subject.
 ## Practice sentences
 - Je parle français.
 - Nous [[habitons|habiter]] à Paris.
-- Ils [[aiment|aimer]] le chocolat.
+- Ils [[aiment|aimer]] le [[chocolat]].
+- J'[[habite|habiter]] dans une [[maison]].
 
 ```cards
 je + parler :: je parle

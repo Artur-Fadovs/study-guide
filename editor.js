@@ -141,7 +141,7 @@ function setupSavePanel() {
 }
 
 /* ---------- Glossary helper ---------- */
-const GFIELDS = ['term', 'type', 'pron', 'ipa', 'pron_uk', 'def', 'def_uk', 'more', 'more_uk', 'example'];
+const GFIELDS = ['term', 'article', 'gender', 'type', 'pron', 'ipa', 'pron_uk', 'def', 'def_uk', 'more', 'more_uk', 'example'];
 function setupGlossaryHelper() {
   const build = () => {
     const key = $('g-key').value.trim().toLowerCase();

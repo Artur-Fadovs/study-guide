@@ -41,6 +41,10 @@ async function load() {
     rev.href = 'revise.html?s=' + encodeURIComponent(subject.id);
     rev.textContent = 'Revise ' + subject.title;
     crumbs.append(rev);
+    const gl = document.createElement('a');
+    gl.href = 'glossary.html?s=' + encodeURIComponent(subject.id);
+    gl.textContent = 'Glossary';
+    crumbs.append('  ·  ', gl);
     document.title = trail[trail.length - 1].title;
   }
 }

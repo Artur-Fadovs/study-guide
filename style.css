@@ -151,3 +151,28 @@ details.panel > summary { cursor: pointer; font: 700 1.1rem var(--head); }
 .fc-yours { font-style: italic; opacity: .8; margin-bottom: .4rem; }
 .gloss-uk { opacity: .9; }
 .embed.tall { height: 520px; }
+
+/* ---------- Gender colours: blue = masculine, pink = feminine, grey = neuter ---------- */
+:root { --gm: #4dabf7; --gf: #f06595; --gn: #868e96; --gm-l: #a5d8ff; --gf-l: #ffc9de; --gn-l: #ced4da; }
+.term[data-g="m"]:hover, .term[data-g="m"]:focus-visible { background: var(--gm-l); }
+.term[data-g="f"]:hover, .term[data-g="f"]:focus-visible { background: var(--gf-l); }
+.term[data-g="n"]:hover, .term[data-g="n"]:focus-visible { background: var(--gn-l); }
+.gloss-pop[data-g="m"] { box-shadow: 4px 4px 0 var(--gm); }
+.gloss-pop[data-g="f"] { box-shadow: 4px 4px 0 var(--gf); }
+.gloss-pop[data-g="n"] { box-shadow: 4px 4px 0 var(--gn); }
+
+/* ---------- Glossary page ---------- */
+.gsec h2 { font: 700 1.5rem var(--head); border-left: 8px solid var(--c); padding-left: .6rem; margin: 2rem 0 .8rem; }
+.ggrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(290px, 1fr)); gap: 1rem; align-items: start; }
+.gcard { background: var(--card); border: 2px solid var(--ink); border-left: 8px solid var(--c); padding: .8rem 1rem; }
+.gcard.g-m { border-left-color: var(--gm); }
+.gcard.g-f { border-left-color: var(--gf); }
+.gcard.g-n { border-left-color: var(--gn); }
+.gcard h3 { font: 700 1.2rem var(--head); margin: 0 0 .2rem; }
+.gcard p { margin: .3rem 0; }
+.gmeta { font-size: .85rem; opacity: .75; }
+.gmore { opacity: .85; font-size: .92rem; }
+.gex { font-style: italic; border-left: 3px solid var(--highlighter); padding-left: .6rem; }
+.chip { font-style: normal; font: 500 .8rem var(--head); padding: .1rem .5rem; color: #1d2433; }
+.chip.g-m { background: var(--gm-l); } .chip.g-f { background: var(--gf-l); } .chip.g-n { background: var(--gn-l); }
+.legend { margin-left: 1rem; }

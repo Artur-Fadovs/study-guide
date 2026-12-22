@@ -19,7 +19,7 @@ function render(md, glossary, opts) {
         const say = opts.lang
           ? '<button class="say" type="button" data-say="' + esc(shown.trim()) + '" data-lang="' + esc(opts.lang) + '" title="Listen" aria-label="Listen">🔊</button>'
           : '';
-        return keep('<span class="term" tabindex="0" role="button" data-key="' + esc(k) + '">' + esc(shown.trim()) + '</span>' + say, false);
+        return keep('<span class="term" tabindex="0" role="button" data-key="' + esc(k) + '"' + (genderKey(glossary[k].gender) ? ' data-g="' + genderKey(glossary[k].gender) + '"' : '') + '>' + esc(shown.trim()) + '</span>' + say, false);
       });
   }).join('');
 
@@ -91,9 +91,11 @@ function setupGlossary(root, glossary) {
   const show = el => {
     const e = glossary[el.dataset.key];
     if (!e) return;
-    const meta = [e.type, pronLine(e)].filter(Boolean).join('  ·  ');
+    const gk = genderKey(e.gender);
+    const meta = [GENDER_NAMES[gk], e.type, pronLine(e)].filter(Boolean).join('  ·  ');
+    pop.dataset.g = gk;
     pop.replaceChildren(
-      line('gloss-title', e.term || el.textContent),
+      line('gloss-title', e.term ? withArticle(e) : el.textContent),
       ...(meta ? [line('gloss-meta', meta)] : []),
       line('gloss-def', e.def || ''),
       ...(e.def_uk ? [line('gloss-def gloss-uk', e.def_uk)] : []),
@@ -154,3 +156,19 @@ document.addEventListener('click', ev => {
   const b = ev.target.closest && ev.target.closest('.say');
   if (b) speak(b.dataset.say, b.dataset.lang);
 });
+
+/* ---------- Gender and article ---------- */
+// gender can be written "masculine", "feminine", "neuter" (or just m / f / n)
+const GENDER_NAMES = { m: 'masculine', f: 'feminine', n: 'neuter' };
+function genderKey(g) {
+  const c = String(g || '').trim().toLowerCase()[0];
+  return c === 'm' || c === 'f' || c === 'n' ? c : '';
+}
+// "une" + "maison" -> "une maison", "l'" + "homme" -> "l'homme"
+function withArticle(e) {
+  const t = e.term || '';
+  return e.article ? e.article + (/['’]$/.test(e.article) ? '' : ' ') + t : t;
+}
+function entryMeta(e) {
+  return [e.article ? withArticle(e) : '', GENDER_NAMES[genderKey(e.gender)], pronLine(e)].filter(Boolean).join('  ·  ');
+}

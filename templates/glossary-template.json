@@ -1,6 +1,8 @@
 {
   "keyword": {
     "term": "Keyword",
+    "article": "un / une / der… (optional)",
+    "gender": "masculine, feminine or neuter (optional)",
     "pron": "respelling (optional)",
     "ipa": "IPA (optional)",
     "pron_uk": "Ukrainian pronunciation (optional)",

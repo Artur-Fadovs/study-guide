@@ -37,6 +37,7 @@ let tree = [], allCards = [], deck = [], mode = 'flash';
   $('typeit').addEventListener('change', () => { savePrefs(); if (mode === 'flash' && cur && !revealed) showCard(false); });
   $('tab-flash').addEventListener('click', () => setMode('flash'));
   $('tab-quiz').addEventListener('click', () => setMode('quiz'));
+  $('anki').addEventListener('click', exportAnki);
   buildDeck();
 })();
 
@@ -51,7 +52,7 @@ async function buildDeck() {
   const found = new Map();
   const add = (s, card) => {
     const cid = hash(s.id + '|' + card.front);
-    if (!found.has(cid)) found.set(cid, { id: cid, subject: s.id, color: s.color, lang: s.lang, ...card });
+    if (!found.has(cid)) found.set(cid, { id: cid, subject: s.id, color: s.color, lang: s.lang, subjectTitle: s.title, ...card });
   };
 
   await Promise.all(subjects.map(async s => {
@@ -89,7 +90,7 @@ function backOf(c) {
   return en;
 }
 const sayBtn = c => (c.kind === 'gloss' && c.lang)
-  ? ` <button class="say" type="button" data-say="${esc(c.front)}" data-lang="${esc(c.lang)}" title="Listen" aria-label="Listen">🔊</button>` : '';
+  ? ` <button class="say" type="button" data-say="${esc(c.entry ? withArticle(c.entry) : c.front)}" data-lang="${esc(c.lang)}" title="Listen" aria-label="Listen">🔊</button>` : '';
 const sourceLine = c => `<div class="fc-src" style="--c:${c.color}">${esc(c.src)}</div>`;
 
 function setMode(m) {
@@ -129,7 +130,7 @@ function nextCard() {
 }
 function showCard(revealNow) {
   revealed = false;
-  const pron = cur.entry ? pronLine(cur.entry) : '';
+  const pron = cur.entry ? entryMeta(cur.entry) : '';
   $('stage').innerHTML = sourceLine(cur) + `<div class="fc-q">${md(cur.front)}${sayBtn(cur)}</div>` +
     ($('typeit').checked ? '<textarea id="ans" rows="2" placeholder="Type your answer, then reveal"></textarea>' : '') +
     '<p id="reveal-row"><button class="btn primary" id="reveal">Reveal answer</button></p>' +
@@ -213,4 +214,33 @@ function finishQuiz() {
     '<p><button class="btn primary" id="again-quiz">New quiz</button> <button class="btn" id="to-flash">Go to flashcards</button></p>';
   $('again-quiz').addEventListener('click', startQuiz);
   $('to-flash').addEventListener('click', () => setMode('flash'));
+}
+
+/* ---------- Export for Anki ---------- */
+// Tab-separated file with Anki's import headers (recent Anki versions read them automatically).
+function ankiText(s) {
+  return esc(s)
+    .replace(/\$\$([\s\S]+?)\$\$/g, '\\[$1\\]')                               // display maths
+    .replace(/(?<![\\$])\$(?=\S)([^$\n]*?\S)\$(?!\d)/g, '\\($1\\)')           // inline maths
+    .replace(/\*\*([^*]+)\*\*/g, '<b>$1</b>')
+    .replace(/\t/g, ' ')
+    .replace(/\n/g, '<br>');
+}
+function exportAnki() {
+  if (!deck.length) return;
+  const rows = deck.map(c => {
+    const e = c.entry;
+    const front = e ? withArticle(e) : c.front;
+    const back = e
+      ? [[GENDER_NAMES[genderKey(e.gender)], pronLine(e)].filter(Boolean).join('  ·  '), backOf(c), e.example && 'Example: ' + e.example].filter(Boolean).join('\n\n')
+      : c.back;
+    const tags = c.subjectTitle.replace(/\s+/g, '_') + ' ' + (c.kind === 'gloss' ? 'glossary' : 'lesson_cards');
+    return [ankiText(front), ankiText(back), tags].join('\t');
+  });
+  const text = '#separator:tab\n#html:true\n#tags column:3\n' + rows.join('\n') + '\n';
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob([text], { type: 'text/plain' }));
+  a.download = 'anki-' + $('subject').value + '.txt';
+  a.click();
+  URL.revokeObjectURL(a.href);
 }
